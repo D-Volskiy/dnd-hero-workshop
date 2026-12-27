@@ -100,8 +100,10 @@ skills(){const c=clsOf(S);if(!c)return need('Сначала выберите к�
   for(const v of V){const ts=toolSlots(v);if(ts.length)h+=sect(mu?`${clsOf(v).ru}: инструменты`:'Инструменты',v.tools.filter(Boolean).length,ts.length,'',toolCards(v.ci||0,ts,v.tools));}
   return h;},
 spells(){const mu=D.casts.length>1;
+  const own=D.inn.length?`<p class="hint" style="margin-top:14px">Эти уже есть от расы, черт и умений. Выбирать их здесь не нужно, ячейки они не тратят:</p><div class="chips">${D.inn.map(q=>`<span class="chip">${tm(SP[q.en].n,'s:'+q.en,1)}${q.use?`<small class="mut">, ${esc(q.use)}</small>`:''}</span>`).join('')}</div>`:'';
+  if(!D.casts.length)return `<h2>Заклинания</h2><p class="lead">Ячеек заклинаний у героя нет, но кое-что он умеет и так. Всё это попадёт в лист.</p>${own}`;
   let h=`<h2>Заклинания</h2><p class="lead">Сначала посмотрите, сколько у героя сил на магию, потом выберите заклинания.</p>${slotChart(mu)}${mu?'':castTiles(D.casts[0])}${fullBtn()}`;
-  if(D.inn.length)h+=`<p class="hint" style="margin-top:14px">От расы и черт. Выбирать их здесь не нужно, ячейки они не тратят:</p><div class="chips">${D.inn.map(q=>`<span class="chip">${tm(SP[q.en].n,'s:'+q.en,1)}</span>`).join('')}</div>`;
+  h+=own;
   for(const k of D.casts){const v=k.v,vi=k.ci,auto=autoSpells(v);if(mu)h+=`<section class="cls"><h2>${k.cls}</h2></section>${castTiles(k)}`;
   if(auto.length)h+=`<p class="hint" style="margin-top:14px">Всегда с вами, выбирать не нужно:</p><div class="chips">${auto.map(e=>`<span class="chip">${tm(SP[e].n,'s:'+e,1)}</span>`).join('')}</div>`;
   for(const g of spellGroups(v,D)){const have=v.sp[g.id],main=g.id==='main';let list=SPELLS.filter(x=>g.ok(x)&&(!g.in||g.in(x)||ui.all&&g.secrets||have.includes(x.en)));
@@ -154,7 +156,7 @@ const die=(n,off)=>`<svg viewBox="0 0 30 30" class="${off?'off':''}" aria-hidden
 function render(keep=true){tipClose();
   const f=document.activeElement,fa=f?.dataset?.a,fi=f?.id,y=scrollY,st=stepsOf(S);if(!st.some(x=>x.id===step))step='gear';D=derive(S);const t=todo(S,D),vis=!V;
   $('nav').hidden=$('aside').hidden=$('#bar').hidden=!vis;$('#app').style.display=vis?'':'block';$('#undo').disabled=!hist.length||!vis;
-  const touched={level:1,race:S.race,class:S.cls,abil:S.ab.base.str!=null||S.ab.base.dex!=null,bg:S.bg,skills:S.skills.length,spells:views(S).some(v=>v.sp.can.length||v.sp.main.length),gear:S.cls,person:S.name||S.align||S.trait||S.img,sheet:0};
+  const touched={level:1,race:S.race,class:S.cls,abil:S.ab.base.str!=null||S.ab.base.dex!=null,bg:S.bg,skills:S.skills.length,spells:D.inn.length&&!D.casts.length||views(S).some(v=>v.sp.can.length||v.sp.main.length),gear:S.cls,person:S.name||S.align||S.trait||S.img,sheet:0};
   $('nav').innerHTML=st.map(x=>{const h=t.some(q=>q.step===x.id&&(!q.soft||x.id==='person')),ready=x.id==='sheet'?!t.some(q=>!q.soft)&&S.cls:!h&&touched[x.id]&&(S.cls||!['skills','gear'].includes(x.id));return `<button ${act('go',x.id)} class="${ready?'done':h&&touched[x.id]?'part':''}" ${x.id===step?'aria-current="step"':''}><i></i><span>${x.t}</span></button>`;}).join('');
   $('main').innerHTML=V?reviewView():VIEW[step]();if(!V&&!['person','sheet'].includes(step))linkTerms($('main'));panel();
   if(vis){const i=st.findIndex(x=>x.id===step),m=t.filter(x=>x.step===step&&!x.soft);$('#prev').disabled=!i;$('#next').hidden=i===st.length-1;$('#next').textContent=i===st.length-2?'К листу':'Дальше';$('#auto').hidden=['level','sheet'].includes(step)||!t.some(x=>x.step===step);

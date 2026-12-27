@@ -34,7 +34,7 @@ node test/sheet.test.js        # вёрстка листа: 400 случайны
 | `src/text-spells.md`, `src/text-features.md` | полные тексты заклинаний и умений |
 | `src/text-brief.md`, `src/text-features-brief.md` | они же для печатного листа |
 | `src/srd-keys.json` | какие тексты переведены из SRD 5.1 |
-| `brief.js` | разбирает `text-features-brief.md`, формат описан в начале файла |
+| `brief.js` | разбирает оба файла `text-*brief.md`, формат описан в начале файла |
 | `docs/dndsu-check.md` | заметки сверки с dnd.su: что нашли и как исправили |
 | `build-spells.py`, `src/spell-notes.txt` | разовый импорт заклинаний, для истории. Нужна выгрузка с dnd.su, которой здесь нет. Перезаписывает `src/data-spells.js`, где с тех пор могли быть ручные правки |
 
