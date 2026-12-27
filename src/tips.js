@@ -22,7 +22,7 @@ function srcLine(id) {
   return `<p class="tsrc">${srd?'Перевод SRD 5.1':'Своими словами по правилам'} · <a href="https://dnd.su/${p}/" target="_blank" rel="noopener">${srd?'на dnd.su':'оригинал на dnd.su'}</a></p>`;
 }
 const ownerName=k=>[...CLASSES,...CLASSES.flatMap(c=>c.subs),...RACES,...RACES.flatMap(r=>r.subs||[]),...BGS].find(x=>x.id===k)?.ru||{man:'Боевой приём',meta:'Метамагия',invoc:'Воззвание',disc:'Стихийная практика',style:'Боевой стиль'}[k]||'Умение';
-const spMeta=x=>[x.t,x.r,x.d,x.c,x.conc?'концентрация':'',x.rit?'ритуал':''].filter(Boolean);
+const spMeta=x=>[x.t,x.r,x.d,compWords(x.c),x.conc?'концентрация':'',x.rit?'ритуал':''].filter(Boolean);
 function tipBody(id) {
   const k=id.slice(2); let t='',sub='',x='',m='';
   if(id[0]==='g'){const g=GL[k];if(!g)return null;t=g.n;x=g.d;}

@@ -64,7 +64,7 @@ function prioOf(s) {
 }
 // Spells that come from race and feats, outside class lists
 function innate(s,skip) {
-  s=rootOf(s); const o=[], L=s.level, add=(en,ab,src,use)=>{if(SP[en])o.push({en,ab,src,use});}, day='раз в продолжительный отдых';
+  s=rootOf(s); const o=[], L=s.level, add=(en,ab,src,use)=>{if(SP[en])o.push({en,ab,src,use});}, day='один раз до продолжительного отдыха';
   if(raceRc(s).cantrip&&s.rc.cantrip)add(s.rc.cantrip,'int','раса','');
   if(s.race==='tiefling'){add('Thaumaturgy','cha','раса','');if(L>=3)add('Hellish rebuke','cha','раса','2 уровень, '+day);if(L>=5)add('Darkness','cha','раса',day);}
   if(s.sub==='drow'){add('Dancing lights','cha','раса','');if(L>=3)add('Faerie fire','cha','раса',day);if(L>=5)add('Darkness','cha','раса',day);}
@@ -172,7 +172,7 @@ function spellGroups(s, d) { // pickers for the spell step
   else {n=k.known(L)+(s.cls==='bard'&&L>=6?(u?.secrets||0):0);t='Известные заклинания';hint='Одно можно заменить при получении уровня.';}
   if(n>0&&k.max>0) g.push({id:'main',t,n,hint,prep:k.book?k.prep(L,m):0,secrets:sec,schools:k.schools,free:k.free?k.free(L):0,
     in:x=>own(x)||exp.includes(x.en), ok:x=>lv(x)&&(own(x)||exp.includes(x.en)||sec>0)});
-  if(k.t==='pact') [[6,11],[7,13],[8,15],[9,17]].forEach(([l,a])=>{if(L>=a) g.push({id:'arc'+l,t:`Таинственный арканум, ${l} уровень`,n:1,hint:'Раз в продолжительный отдых без ячейки.',ok:x=>x.l===l&&own(x)});});
+  if(k.t==='pact') [[6,11],[7,13],[8,15],[9,17]].forEach(([l,a])=>{if(L>=a) g.push({id:'arc'+l,t:`Таинственный арканум, ${l} уровень`,n:1,hint:'Один раз до продолжительного отдыха, ячейка не тратится.',ok:x=>x.l===l&&own(x)});});
   return g.map(q=>({...q,ok:x=>q.ok(x)&&!auto.includes(x.en)}));
 }
 // Why a spell cannot be added now ('' = can)
@@ -248,7 +248,7 @@ function derive(s) {
     const a=kind==='r'&&!o.f?'dex':(o.f||monk)?(m.dex>=m.str?'dex':'str'):'str'; const p=wProf(P,w);
     const hit=m[a]+(p?pb:0)+(kind==='r'&&styles.includes('arch')?2:0); const db=m[a]+(kind==='m'&&!o.two&&styles.includes('duel')?2:0);
     let die=dmg; if(monk&&dieN(dmg)<ma)die='1к'+ma;
-    return {n:w,q:inv.find(i=>i.n===w).q,hit,dmg:w==='Сеть'?'—':die+(db?sg(db):''),type:w==='Сеть'?'опутывает':type,props:[props,o.v?`двумя руками ${monk&&dieN(o.v)<ma?'1к'+ma:o.v}`:'',o.t?`${o.t} фт`:''].filter(Boolean).join(', '),p,small:r?.size==='Маленький'&&o.h};});
+    return {n:w,q:inv.find(i=>i.n===w).q,hit,dmg:w==='Сеть'?'—':die+(db?sg(db):''),type:w==='Сеть'?'опутывает':type,props:[props,o.v?`двумя руками ${monk&&dieN(o.v)<ma?'1к'+ma:o.v}`:'',o.t?`до ${o.t.split('/')[0]} футов, с помехой до ${o.t.split('/')[1]}`:''].filter(Boolean).join(', '),p,small:r?.size==='Маленький'&&o.h};});
   const ua=ma&&m.dex>m.str?m.dex:m.str, ud4=Math.max(ma,has('tavern-brawler')?4:0); atk.push({n:'Безоружный удар',q:1,hit:ua+pb,dmg:ud4?`1к${ud4}${ua?sg(ua):''}`:String(Math.max(0,1+m.str)),type:'дробящий',props:'',p:true});
   // features; k = key of the full text
   const feats=[], multi=V.length>1, seen=new Set();
@@ -258,7 +258,7 @@ function derive(s) {
   const pickF=(v,l)=>l.filter(x=>x.o).flatMap(x=>(v.ch[x.id]||[]).map(id=>x.o.find(o=>o.id===id)).filter(Boolean).map(o=>({n:`${x.t}: ${o.n}`,d:o.d,k:(x.id==='style2'?'style':x.id)+'|'+o.n,opt:1,x:cx[V.indexOf(v)]})));
   V.forEach((v,i)=>{const c=clsOf(v),u=csubOf(v);if(!c)return;const chs=choices(v).filter(x=>!x.feat),inSub=x=>(u?.ch||[]).some(y=>y.id===x.id);
     const own=list(c.f.filter(f=>f[0]<=LV(v)),c.id,cx[i],1).filter(f=>{if(multi&&(f.n==='Защита без доспехов'||f.n==='Увёртливость'||f.n==='Дополнительная атака'&&f.d.startsWith('Две'))){if(seen.has(f.n))return false;seen.add(f.n);}return true;});
-    feats.push({t:c.ru+(multi?`, ${LV(v)} ур.`:''),l:[...own,...pickF(v,chs.filter(x=>!inSub(x)))]});
+    feats.push({t:c.ru+(multi?`, ${LV(v)} уровень`:''),l:[...own,...pickF(v,chs.filter(x=>!inSub(x)))]});
     if(u){const l=[...list(u.f.filter(f=>f[0]<=LV(v)),u.id,cx[i],1),...pickF(v,chs.filter(inSub))];if(l.length)feats.push({t:u.ru,l});}});
   const b=bgOf(s); if(b)feats.push({t:'Предыстория: '+b.ru,l:[{n:b.feat[0],d:b.feat[1],k:b.id+'|'+b.feat[0],x:ctx}]});
   const res=[]; V.forEach((v,i)=>[...(clsOf(v)?.res||[]),...(csubOf(v)?.res||[])].forEach(([n,f,w])=>{const q={n,v:f(cx[i]),w:n==='Магическое восстановление'?'раз в день':typeof w==='function'?w(cx[i]):w};if(!(q.v>0))return;const e=res.find(x=>x.n===n);if(e)e.v=Math.max(e.v,q.v);else res.push(q);}));
@@ -267,7 +267,9 @@ function derive(s) {
   const init=m.dex+half('dex')+fxSum(s,'init');
   return {s,V,L,pb,sc,m,saves,sk,P,casts,cast:casts[0]||null,slots,pact,inn,inv,armors,hasSh,worn,opts,rolled,can,canSh:canSh&&!hasSh,ac:worn.v,speed,hd,dice,roll,hp,atk,feats,res,init,pp:10+sk.perception.v+fxSum(s,'pp'),dark:ru?.dark||r?.dark||0,size:r?.size||'Средний',gold:s.gold??b?.gold??0,ctx,cx,cap:Math.floor(sc.str*15/2.205)};
 }
-const clsLine = s => views(s).filter(clsOf).map(v=>clsOf(v).ru+' '+LV(v)).join(' / ');
+// "ВСМ (100 зм)" -> words
+const compWords = c => {const p=/\((.*)\)/.exec(c);return c.replace(/ \(.*/,'').split('').map(k=>({В:'слова',С:'жесты',М:'материал'}[k])).join(', ')+(p?` (${p[1].replace('3×5 зм','3 по 5 золотых').replace(/ зм/,' золотых')})`:'');};
+const clsLine = s => views(s).filter(clsOf).map(v=>clsOf(v).ru+' '+LV(v)).join(', ');
 const diceLine = d => [...d.reduce((o,q)=>o.set(q.d,(o.get(q.d)||0)+q.n),new Map())].map(([k,n])=>n+'к'+k).join(' + ');
 // How many picks are really possible: a feat may offer less than it grants (a fighter already knows every weapon), a short skill list may be used up
 const pickN = (v,x) => x.feat||x.kind==='skill'||x.kind==='skillx' ? Math.min(x.n,choiceOpts(v,x).filter(o=>!o.off||(v.ch[x.id]||[]).includes(o.id)).length||(x.kind==='spell'?x.n:0)) : x.n;

@@ -39,7 +39,7 @@ s=mk({level:20,cls:'barbarian',csub:'totem',race:'half-orc',bg:'soldier',asi:[['
 // multiclass, checked against the rules by hand
 const mc=(id,csub,lvl,o={})=>Object.assign(blankMc(id),{csub,lvl},o);
 s=mk({level:5,cls:'fighter',csub:'champion',race:'human',bg:'soldier',mc:[mc('wizard','evocation',2)]},[15,14,13,14,12,8]);d=derive(s); // +1 to all: 16 15 14 15 13 9
-eq('ftr3/wiz2',[clsLine(s),d.hp,d.pb,d.slots,diceLine(d.dice),d.casts[0].dc,d.casts[0].prep(2,2),d.P.armor.length,d.saves.str.p,d.saves.int.p],['Воин 3 / Волшебник 2',10+2*6+2*4+5*2,3,[3],'3к10 + 2к6',13,4,4,true,false]);
+eq('ftr3/wiz2',[clsLine(s),d.hp,d.pb,d.slots,diceLine(d.dice),d.casts[0].dc,d.casts[0].prep(2,2),d.P.armor.length,d.saves.str.p,d.saves.int.p],['Воин 3, Волшебник 2',10+2*6+2*4+5*2,3,[3],'3к10 + 2к6',13,4,4,true,false]);
 s=mk({level:8,cls:'cleric',csub:'life',race:'human',bg:'acolyte',mc:[mc('paladin','devotion',3),mc('warlock','fiend',2)]},[15,8,14,10,15,14]);d=derive(s); // 3 + 3/2 = 4 -> 4,3 ; pact 2x1
 eq('clr3/pal3/lock2',[d.slots,d.pact,d.casts.map(k=>k.cls),d.res.filter(r=>r.n==='Божественный канал').map(r=>r.v)],[[4,3],{n:2,l:1},['Жрец','Паладин','Колдун'],[1]]);
 s=mk({level:6,cls:'paladin',csub:null,race:'human',bg:'soldier',mc:[mc('fighter',null,1)]},[15,8,14,10,12,14]);eq('one caster keeps its own table',derive(s).slots,[4,2]);
