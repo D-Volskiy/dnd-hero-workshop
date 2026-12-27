@@ -35,11 +35,13 @@ node test/sheet.test.js        # вёрстка листа: 400 случайны
 | `src/text-brief.md`, `src/text-features-brief.md` | они же для печатного листа |
 | `src/srd-keys.json` | какие тексты переведены из SRD 5.1 |
 | `brief.js` | разбирает `text-features-brief.md`, формат описан в начале файла |
+| `docs/dndsu-check.md` | заметки сверки с dnd.su: что нашли и как исправили |
+| `build-spells.py`, `src/spell-notes.txt` | разовый импорт заклинаний, для истории. Нужна выгрузка с dnd.su, которой здесь нет. Перезаписывает `src/data-spells.js`, где с тех пор могли быть ручные правки |
 
 ## Источники и лицензии
 
 - Записи из `src/srd-keys.json` основаны на System Reference Document 5.1 (Wizards of the Coast LLC), лицензия [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode), перевод и сокращения свои.
-- Остальные правила пересказаны своими словами, числа и названия сверены с [dnd.su](https://dnd.su/). На странице у каждой записи есть ссылка на оригинал.
+- Остальные правила пересказаны своими словами, числа и названия сверены с [dnd.su](https://dnd.su/). На странице у каждой записи есть ссылка на оригинал. В `docs/dndsu-check.md` для сравнения приведены короткие цитаты с dnd.su, права на них у их авторов.
 - Шрифты Alegreya и Alegreya Sans (Huerta Tipográfica): SIL Open Font License 1.1.
 - jsPDF 2.5.2: MIT, текст в `vendor/jspdf.LICENSE`.
 
