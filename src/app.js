@@ -23,7 +23,7 @@ const pips=n=>n>0&&n<=10?`<span class="pips" aria-hidden="true">${'<i></i>'.repe
 const tile=(v,n,w,dots)=>`<div class="tile"><b>${v}</b><div><span>${esc(n)}</span>${dots?pips(v):''}<small>${esc(w)}</small></div></div>`;
 const restText=w=>w==='раз в день'?w:'восстановление за '+w;
 const resTiles=re=>D.res.filter(q=>re.test(q.n)).map(q=>{const b=q.n==='Кости превосходства'&&views(S).find(v=>v.csub==='battle'),L=b?LV(b):0;return tile(q.v,q.n+(b?`, к${L>=18?12:L>=10?10:8}`:/^Кость/.test(q.n)?', к6':''),restText(q.w),1);}).join('');
-const pactTile=()=>D.pact?tile(D.pact.n,`Ячейки колдуна, ${D.pact.l} уровень`,'восстановление за короткий отдых',1):'';
+const pactTile=()=>D.pact?tile(D.pact.n,`Ячейки договора, ${D.pact.l} уровень`,'восстановление за короткий отдых',1):'';
 const SPEND={meta:()=>resTiles(/^Единицы чародейства/),man:()=>resTiles(/^Кост[ьи] превосходства/),disc:()=>resTiles(/^Очки ци/),invoc:pactTile};
 for(const k of ['totem3','totem6','totem14'])SPEND[k]=()=>resTiles(/^Ярость/)||tile('∞','Ярость','без ограничений');
 const spendRow=base=>{const x=SPEND[base]?.();return x?`<div class="stock"><p>У вас есть</p>${x}</div>`:'';};
@@ -101,7 +101,7 @@ skills(){const c=clsOf(S);if(!c)return need('Сначала выберите к�
   return h;},
 spells(){const mu=D.casts.length>1;
   let h=`<h2>Заклинания</h2><p class="lead">Сначала посмотрите, сколько у героя сил на магию, потом выберите заклинания.</p>${slotChart(mu)}${mu?'':castTiles(D.casts[0])}${fullBtn()}`;
-  if(D.inn.length)h+=`<p class="hint" style="margin-top:14px">От расы и черт, выбирать здесь не нужно:</p><div class="chips">${D.inn.map(q=>`<span class="chip">${tm(SP[q.en].n,'s:'+q.en,1)}</span>`).join('')}</div>`;
+  if(D.inn.length)h+=`<p class="hint" style="margin-top:14px">От расы и черт. Выбирать их здесь не нужно, ячейки они не тратят:</p><div class="chips">${D.inn.map(q=>`<span class="chip">${tm(SP[q.en].n,'s:'+q.en,1)}</span>`).join('')}</div>`;
   for(const k of D.casts){const v=k.v,vi=k.ci,auto=autoSpells(v);if(mu)h+=`<section class="cls"><h2>${k.cls}</h2></section>${castTiles(k)}`;
   if(auto.length)h+=`<p class="hint" style="margin-top:14px">Всегда с вами, выбирать не нужно:</p><div class="chips">${auto.map(e=>`<span class="chip">${tm(SP[e].n,'s:'+e,1)}</span>`).join('')}</div>`;
   for(const g of spellGroups(v,D)){const have=v.sp[g.id],main=g.id==='main';let list=SPELLS.filter(x=>g.ok(x)&&(!g.in||g.in(x)||ui.all&&g.secrets||have.includes(x.en)));

@@ -1,7 +1,7 @@
 // src/text-features-brief.md: every feature as a few labelled lines for the printed sheet. Syntax: "Label: text", "* Option: text", "@N " before a line that starts at class level N;
 // {1:x|5:y} = value by class level, {=expr} / {+expr} = number from L, PB and ability modifiers.
 // "## key" blocks -> {key: [[type, min level, JS template source], ...]}; throws on bad syntax
-const LAB=['Действие','Когда','Эффект','Спасбросок','Длится','Запас','Важно'];
+const LAB=['Тратит','Усиление','Действие','Когда','Эффект','Спасбросок','Длится','Запас','Важно'];
 const lit=t=>t.replace(/[`\\$]/g,'\\$&');
 function expr(e){if(!/^(?:L|PB|STR|DEX|CON|INT|WIS|CHA|max|min|floor|ceil|[\d+\-*/(), ])+$/.test(e))throw Error('bad expression '+e);
   return e.replace(/max|min|floor|ceil/g,'Math.$&').replace(/\b(STR|DEX|CON|INT|WIS|CHA)\b/g,m=>'c.m.'+m.toLowerCase()).replace(/\bPB\b/g,'c.pb').replace(/\bL\b/g,'c.L');}

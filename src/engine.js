@@ -66,10 +66,10 @@ function prioOf(s) {
 function innate(s,skip) {
   s=rootOf(s); const o=[], L=s.level, add=(en,ab,src,use)=>{if(SP[en])o.push({en,ab,src,use});}, day='один раз до продолжительного отдыха';
   if(raceRc(s).cantrip&&s.rc.cantrip)add(s.rc.cantrip,'int','раса','');
-  if(s.race==='tiefling'){add('Thaumaturgy','cha','раса','');if(L>=3)add('Hellish rebuke','cha','раса','2 уровень, '+day);if(L>=5)add('Darkness','cha','раса',day);}
+  if(s.race==='tiefling'){add('Thaumaturgy','cha','раса','');if(L>=3)add('Hellish rebuke','cha','раса','как заклинание 2 уровня, '+day);if(L>=5)add('Darkness','cha','раса',day);}
   if(s.sub==='drow'){add('Dancing lights','cha','раса','');if(L>=3)add('Faerie fire','cha','раса',day);if(L>=5)add('Darkness','cha','раса',day);}
   if(s.sub==='forest')add('Minor illusion','int','раса','');
-  for(const q of featList(s))if(q.slot!==skip)for(const c of q.f.ch||[])if(c.kind==='spell'){const ab=CLS_AB[fPick(s,q.slot,'cls')[0]];if(ab)fPick(s,q.slot,c.id).forEach(e=>add(e,ab,'черта',{one:day,rit:'только ритуал'}[c.id]||''));}
+  for(const q of featList(s))if(q.slot!==skip)for(const c of q.f.ch||[])if(c.kind==='spell'){const ab=CLS_AB[fPick(s,q.slot,'cls')[0]];if(ab)fPick(s,q.slot,c.id).forEach(e=>add(e,ab,'черта',{one:day,rit:'только ритуалом'}[c.id]||''));}
   return o;
 }
 
@@ -264,8 +264,19 @@ function derive(s) {
   const res=[]; V.forEach((v,i)=>[...(clsOf(v)?.res||[]),...(csubOf(v)?.res||[])].forEach(([n,f,w])=>{const q={n,v:f(cx[i]),w:n==='Магическое восстановление'?'раз в день':typeof w==='function'?w(cx[i]):w};if(!(q.v>0))return;const e=res.find(x=>x.n===n);if(e)e.v=Math.max(e.v,q.v);else res.push(q);}));
   fl.forEach(q=>{if(q.f.fx?.res){const [n,v,w]=q.f.fx.res;res.push({n,v,w});}});
   const inn=innate(s).map(q=>({...q,dc:8+pb+m[q.ab],atk:pb+m[q.ab]}));
+  // What each supply is spent on, and what may be used only a set number of times between rests: read from the printed texts, so the two never disagree
+  const once=[], KIND={'Очки ци':/ци(?![а-яё])/,'Единицы чародейства':/чародейства/,'Кости превосходства':/превосходства/,'Божественный канал':/Божественного канала/,'Вдохновение барда':/Вдохновения барда/,'Дикий облик':/Дикого облика/};
+  const uses=(n,v,w)=>{if(!once.some(q=>q.n===n))once.push({n,v,w});}, LONG='продолжительного отдыха', ANY='любого отдыха', NUM={'один':1,'дважды':2,'трижды':3};
+  V.forEach((v,i)=>{if(v.cls==='paladin')res.unshift({n:'Наложение рук, хиты в запасе',v:5*LV(v),w:'продолжительный отдых'});});
+  for(const f of feats.flatMap(g=>g.l)) { const rows=(FBRIEF[f.k]||[]).filter(q=>(f.x?.L||1)>=q[1]).map(q=>[q[0],q[2](f.x)]), cost=rows.find(q=>q[0]==='Тратит')?.[1]||'', nm=f.opt?f.n.slice(f.n.indexOf(': ')+2):f.n;
+    for(const r of res)if(KIND[r.n]?.test(cost)&&nm!==r.n&&!/^(Источник магии|Адепт стихий|Боевое превосходство|Воинский адепт)$/.test(nm)){const c=/^\d+/.exec(cost);(r.on||=[]).push(nm+(/ци$|ства$/.test(r.n)&&c&&r.n!=='Кости превосходства'?` (${[...cost.matchAll(/(\d+) (?:очк|единиц)/g)].map(q=>q[1]).join(' или ')})`:c&&+c[0]>1?` (сразу ${c[0]})`:''));}
+    if(nm==='Таинственный арканум'){for(const v of V)for(const l of [6,7,8,9])for(const e of v.sp?.['arc'+l]||[])if(SP[e])uses(`«${SP[e].n}» без ячейки`,1,LONG);continue;}
+    if(nm==='Фирменное заклинание'){uses('Фирменное заклинание без ячейки',2,ANY);continue;} if(nm==='Безопасное перемещение'){uses(nm,1,LONG);continue;} if(nm==='Третий глаз'){uses(nm,1,ANY);continue;} if(nm==='Перегрузка'||/Божественного канала/.test(cost)||res.some(r=>r.n===nm))continue;
+    for(const [l,q] of rows){const z=l==='Запас'&&/(?:^|\s)(\d+|один|дважды|трижды)(?: раза?)?(?: без ячейки)? до (любого|продолжительного) отдыха/.exec(q);if(z)uses(nm+(/ячейк/.test(cost)?', тратит ячейку':''),NUM[z[1]]||+z[1],z[2]==='любого'?ANY:LONG);}}
+  for(const q of inn)if(q.use.includes('один раз'))uses(`«${SP[q.en].n}» без ячейки`,1,LONG);
+  { const r=res.find(q=>q.n==='Очки ци');if(r)r.on=['Шквал ударов (1)','Терпеливая оборона (1)','Поступь ветра (1)',...(r.on||[])]; const z=res.find(q=>q.n==='Единицы чародейства');if(z)z.on=[...(z.on||[]),'новые ячейки']; }
   const init=m.dex+half('dex')+fxSum(s,'init');
-  return {s,V,L,pb,sc,m,saves,sk,P,casts,cast:casts[0]||null,slots,pact,inn,inv,armors,hasSh,worn,opts,rolled,can,canSh:canSh&&!hasSh,ac:worn.v,speed,hd,dice,roll,hp,atk,feats,res,init,pp:10+sk.perception.v+fxSum(s,'pp'),dark:ru?.dark||r?.dark||0,size:r?.size||'Средний',gold:s.gold??b?.gold??0,ctx,cx,cap:Math.floor(sc.str*15/2.205)};
+  return {s,V,L,pb,sc,m,saves,sk,P,casts,cast:casts[0]||null,slots,pact,inn,inv,armors,hasSh,worn,opts,rolled,can,canSh:canSh&&!hasSh,ac:worn.v,speed,hd,dice,roll,hp,atk,feats,res,once,init,pp:10+sk.perception.v+fxSum(s,'pp'),dark:ru?.dark||r?.dark||0,size:r?.size||'Средний',gold:s.gold??b?.gold??0,ctx,cx,cap:Math.floor(sc.str*15/2.205)};
 }
 // "ВСМ (100 зм)" -> words
 const compWords = c => {const p=/\((.*)\)/.exec(c);return c.replace(/ \(.*/,'').split('').map(k=>({В:'слова',С:'жесты',М:'материал'}[k])).join(', ')+(p?` (${p[1].replace('3×5 зм','3 по 5 золотых').replace(/ зм/,' золотых')})`:'');};
