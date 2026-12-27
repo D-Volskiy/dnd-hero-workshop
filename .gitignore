@@ -1,0 +1,7 @@
+# build output for the claude.ai artifact, same page as index.html
+/hero-workshop.html
+# local only: check notes with quotes from dnd.su and the one-time spell import
+/docs/
+/build-spells.py
+/src/spell-notes.txt
+node_modules/

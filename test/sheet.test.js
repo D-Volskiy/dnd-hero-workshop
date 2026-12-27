@@ -1,0 +1,17 @@
+// Lays out sheets for every class and several levels, checks that nothing leaves the page or overlaps the frame, writes sample PDFs.
+const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), out = process.argv[2];
+global.window = global; window.jspdf = require('../vendor/jspdf.umd.min.js');
+const { code, fontData } = require('../build'), FONTS = fontData(), src = code('sheet');
+new Function('FONTS', 'fs', 'out', 'process', src + `
+const bad=[];let n=0,most=0;const rnd=a=>a[Math.random()*a.length|0], H=[];
+for(const c of CLASSES)for(const u of c.subs)for(const L of [1,3,5,11,20]){const s=blank();s.level=L;s.cls=c.id;s.csub=u.id;autofill(s);if(H.length%3===0){s.story='Долгая история. '.repeat(250);s.notes='Важная заметка\\nи ещё одна. '.repeat(70);s.trait=s.flaw='Очень подробная черта характера героя. '.repeat(10);s.look={age:'сто двадцать',height:'сто восемьдесят сантиметров',weight:'80 кг',eyes:'зелёные с золотыми крапинками',skin:'смуглая',hair:'чёрные до плеч'};}H.push(s);}
+for(let q=0;q<200;q++){const s=blank();s.level=3+(Math.random()*18|0);s.ab={mode:'manual',base:{str:14,dex:14,con:13,int:14,wis:14,cha:14}};s.race=q%2?rnd(RACES).id:'human';if(s.race==='human')s.sub='variant';s.cls=rnd(CLASSES).id;s.name=q%5?'Герой':'Очень Длинное Имя Героя Из Далёкого Королевства За Горами';
+  for(let k=1+q%3;k>0;k--){const free=s.level-1-sum(s.mc.map(m=>m.lvl)),o=CLASSES.filter(c=>c.id!==s.cls&&!s.mc.some(m=>m.cls===c.id));if(free<1)break;s.mc.push({...blankMc(rnd(o).id),lvl:1+(Math.random()*free|0)});}
+  autofill(s,'class');trim(s);views(s).forEach((v,i)=>v.asi.forEach((_,j)=>{const l=FEATS.filter(f=>!featBlock(s,f,i+'.'+j));if(l.length&&j%2===0)v.asi[j]={f:rnd(l).id,ab:null};}));autofill(s);H.push(s);}
+for(const s of H){const c={id:clsLine(s)},u={id:''},L='';const pg=sheet(s);n++;most=Math.max(most,pg.length);
+  pg.forEach((p,i)=>p.forEach(o=>{if(o.k==='t'){const w=tw(o.t,o.sz,o.f),x=o.a==='end'?o.x-w:o.a==='middle'?o.x-w/2:o.x;if(x<11||x+w>199.5||o.y>293.5||o.y<8)bad.push(c.id+L+' p'+(i+1)+' off page: '+o.t+' '+x.toFixed(1)+'..'+(x+w).toFixed(1)+' y'+o.y.toFixed(1));if(!/^[^]*$/.test(o.t)||/undefined|NaN|null/.test(o.t))bad.push('text '+o.t);}else if(o.y>290&&o.k!=='c')bad.push(c.id+L+' p'+(i+1)+' '+o.k+' y'+o.y);}));
+  // two texts on the same spot
+  pg.forEach((p,i)=>{const t=p.filter(o=>o.k==='t'&&o.t).map(o=>{const w=tw(o.t,o.sz,o.f);return {x:o.a==='end'?o.x-w:o.a==='middle'?o.x-w/2:o.x,w,y:o.y,h:o.sz*.25,t:o.t};});for(let a=0;a<t.length;a++)for(let b=a+1;b<t.length;b++){const A=t[a],B=t[b];if(A.x<B.x+B.w-.3&&B.x<A.x+A.w-.3&&A.y-A.h<B.y&&B.y-B.h<A.y)bad.push(c.id+'/'+u.id+L+' p'+(i+1)+' overlap: '+A.t+' | '+B.t);}});}
+console.log(n+' sheets, max pages '+most+', problems '+bad.length);console.log([...new Set(bad)].slice(0,20).join('\\n'));
+if(out)(async()=>{for(const [c,u,L,r,sr,mc] of [['wizard','evocation',3,'elf','high'],['cleric','life',20,'dwarf','hill'],['fighter','battle',7,'half-orc',null],['barbarian','berserker',1,'human',null],['rogue','thief',5,'halfling','lightfoot'],['warlock','fiend',11,'tiefling',null],['monk','elements',20,'human',null],['cleric','life',9,'human','variant',[['wizard','evocation',3],['warlock','fiend',2]]]]){const s=blank();Object.assign(s,{level:L,cls:c,csub:u,race:r,sub:sr,player:'Игрок',mc:(mc||[]).map(([k,b,l])=>({...blankMc(k),csub:b,lvl:l}))});autofill(s);fs.writeFileSync(out+'/'+c+(mc?'-multi':'')+'.pdf',Buffer.from(await sheetPdf(sheet(s)).arrayBuffer()));}})();
+if(bad.length)process.exitCode=1;`)(FONTS, fs, out, process);

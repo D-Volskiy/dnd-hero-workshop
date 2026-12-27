@@ -1,0 +1,46 @@
+# Мастерская героя
+
+Редактор персонажа для D&D 5e по правилам 2014 года, без homebrew. Собирает героя по шагам, печатает лист в PDF, сохраняет героя в JSON, чтобы мастер мог его проверить.
+
+Открыть: https://d-volskiy.github.io/dnd-hero-workshop/
+
+Вся страница лежит в одном файле `index.html`: данные, тексты, шрифты и библиотека PDF внутри, интернет после загрузки не нужен.
+
+## Как что-то поправить
+
+`index.html` собирается из `src/`, руками его не правят. Нужен только Node.js, зависимостей нет.
+
+```
+node build.js                  # собрать index.html
+node test/engine.test.js       # расчёты персонажа
+node test/sheet.test.js        # вёрстка листа: 400 случайных героев
+```
+
+В pull request кладите и правку в `src/`, и пересобранный `index.html`. В `main` изменения попадают только через pull request с одобрением владельца.
+
+## Где что лежит
+
+| Файл | Что внутри |
+| --- | --- |
+| `src/data-core.js` | расы, предыстории, навыки, снаряжение |
+| `src/data-classes.js` | классы и подклассы |
+| `src/data-spells.js` | заклинания: числа и короткие описания |
+| `src/feats.js` | черты |
+| `src/glossary.js`, `src/tips.js` | игровые термины и всплывающие подсказки |
+| `src/engine.js` | расчёты и проверка выбора |
+| `src/sheet.js` | лист персонажа, экран и PDF |
+| `src/app.js`, `src/style.css`, `src/index.html` | интерфейс |
+| `src/art.js` | рисунки героев |
+| `src/text-spells.md`, `src/text-features.md` | полные тексты заклинаний и умений |
+| `src/text-brief.md`, `src/text-features-brief.md` | они же для печатного листа |
+| `src/srd-keys.json` | какие тексты переведены из SRD 5.1 |
+| `brief.js` | разбирает `text-features-brief.md`, формат описан в начале файла |
+
+## Источники и лицензии
+
+- Записи из `src/srd-keys.json` основаны на System Reference Document 5.1 (Wizards of the Coast LLC), лицензия [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode), перевод и сокращения свои.
+- Остальные правила пересказаны своими словами, числа и названия сверены с [dnd.su](https://dnd.su/). На странице у каждой записи есть ссылка на оригинал.
+- Шрифты Alegreya и Alegreya Sans (Huerta Tipográfica): SIL Open Font License 1.1.
+- jsPDF 2.5.2: MIT, текст в `vendor/jspdf.LICENSE`.
+
+Неофициальный фанатский проект, не связан с Wizards of the Coast.
