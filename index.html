@@ -2338,7 +2338,7 @@ person(){const ta=(k,n,ph)=>`<label class="f"><span style="display:flex;justify-
   <section><h3>Внешность</h3><p class="hint"></p><div class="grid6">${Object.entries({age:'Возраст',height:'Рост',weight:'Вес',eyes:'Глаза',skin:'Кожа',hair:'Волосы'}).map(([k,n])=>`<label class="f">${n}<input type="text" id="l-${k}" data-l="${k}" maxlength="40" value="${esc(S.look[k])}"></label>`).join('')}</div></section>
   <section><div class="grid2"><label class="f">История<textarea id="p-story" data-t="story" maxlength="4000" style="min-height:150px">${esc(S.story)}</textarea></label><label class="f">Заметки<textarea id="p-notes" data-t="notes" maxlength="2000" style="min-height:150px" placeholder="Встанут в начало страницы «Дневник партии». Пустое место под записи от руки на листе есть и так.">${esc(S.notes)}</textarea></label></div></section>`;},
 sheet(){const t=todo(S,D),hard=t.filter(x=>!x.soft);return `<h2>Лист персонажа</h2><p class="lead">${hard.length?'Лист уже можно распечатать, но кое-что ещё не выбрано:':'Герой готов. Скачайте лист и печатайте на A4.'}</p>${t.length?`<div class="todo">${t.map(x=>`<button ${act('go',x.step)}>${esc(x.t)}<span>${STEPS.find(q=>q.id===x.step).t}</span></button>`).join('')}</div>`:''}
-  <div class="row"><button class="btn go" ${act('pdf')}>Скачать PDF</button>${framed?'':`<button class="btn" ${act('print')}>Напечатать</button>`}<button class="btn" ${act('copy')}>Скопировать JSON</button><button class="btn" ${act('json')}>Скачать JSON</button></div>
+  <div class="row"><a class="btn go" href="#" download data-dl="pdf">Скачать PDF</a>${framed?'':`<button class="btn" ${act('print')}>Напечатать</button>`}<button class="btn" ${act('copy')}>Скопировать JSON</button><a class="btn" href="#" download data-dl="json">Скачать JSON</a></div>
   <p class="mut sm" style="margin-top:10px">JSON отправьте мастеру: он откроет его здесь кнопкой «Открыть JSON» и увидит лист с проверкой по правилам. Скопированный текст идёт без портрета, в файле портрет есть.</p><div class="pages">${sheetSvg(sheet(S))}</div>`;}
 };
 const need=(t,s)=>`<h2>${t}</h2><p class="lead">От этого зависит, что показать на этом шаге.</p><button class="btn go" ${act('go',s)}>К выбору</button>`;
@@ -2350,7 +2350,7 @@ function featPick(slot,e){const f=e&&FEAT[e.f];
   return `<div class="opts wide" ${slot==='r'?'':'style="margin-top:10px"'}>${FEATS.map(x=>[x,featBlock(S,x,slot)]).sort((a,b)=>!!a[1]-!!b[1]).map(([x,off])=>opt(act('feat',slot,x.id),e?.f===x.id,x.n,[x.d,needText(x)&&'Требование: '+needText(x)+'.',x.ab&&'+1: '+x.ab.map(k=>AB3[k]).join(' или ')+'.'].filter(Boolean).join(' '),{one:1,off,g:'e:'+x.id})).join('')}</div>`;}
 
 function reviewView(){const s=V.s,d=derive(s),t=todo(s,d),n=V.notes,c=clsOf(s);const all=[...n.map(x=>({...x,k:'проверить'})),...t.filter(x=>!x.soft).map(x=>({...x,k:'не выбрано'}))];
-  return `<div class="banner"><h3>Просмотр: ${esc(s.name||'Безымянный герой')}</h3><p>${esc([subrOf(s)?.ru||raceOf(s)?.ru,clsLine(s),...views(s).map(v=>csubOf(v)?.ru),s.level+' уровень'].filter(Boolean).join(', '))}. Ваш собственный герой не тронут.</p><div class="row"><button class="btn" ${act('vclose')}>Вернуться к моему герою</button><button class="btn" ${act('vedit')}>Открыть в редакторе</button><button class="btn" ${act('vpdf')}>Скачать PDF</button></div></div>
+  return `<div class="banner"><h3>Просмотр: ${esc(s.name||'Безымянный герой')}</h3><p>${esc([subrOf(s)?.ru||raceOf(s)?.ru,clsLine(s),...views(s).map(v=>csubOf(v)?.ru),s.level+' уровень'].filter(Boolean).join(', '))}. Ваш собственный герой не тронут.</p><div class="row"><button class="btn" ${act('vclose')}>Вернуться к моему герою</button><button class="btn" ${act('vedit')}>Открыть в редакторе</button><a class="btn" href="#" download data-dl="vpdf">Скачать PDF</a></div></div>
   <h2>${all.length?`На что посмотреть: ${all.length}`:'Собран по правилам'}</h2><p class="lead">${all.length?'Список того, что отличается от правил, введено вручную или пропущено.':'Характеристики, навыки, умения и заклинания совпадают с тем, что положено на этом уровне.'}</p>${all.length?`<div class="todo">${all.map(x=>`<div>${esc(x.t)}<span class="${x.k==='не выбрано'?'err':''}">${STEPS.find(q=>q.id===x.step).t}, ${x.k}</span></div>`).join('')}</div>`:''}<div class="pages">${sheetSvg(sheet(s))}</div>`;}
 
 const PIPS=[[],[4],[2,6],[2,4,6],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
@@ -2409,18 +2409,22 @@ const A={
   close(){$('dialog').close();},
   import(){dlg(`<h3>Открыть героя из JSON</h3><p>Вставьте текст или выберите файл. Сначала покажем лист и проверку, ваш текущий герой останется на месте.</p><textarea id="jin" spellcheck="false" aria-label="Текст JSON" placeholder='{"format":"hero-workshop", …}'></textarea><p class="err" id="jerr" role="alert"></p><div class="row"><button class="btn go" ${act('jread')}>Посмотреть</button><button class="btn" ${act('jfile')}>Выбрать файл</button><button class="btn" ${act('close')}>Закрыть</button></div>`);$('#jin').focus();},
   jfile(){$('#jf').click();}, jread(){openJson($('#jin').value);},
-  vclose(){V=null;render(false);}, vedit(){const s=V.fixed;V=null;hist.push(JSON.stringify(S));S=s;go('sheet');toast('Герой открыт. Прежнего вернёт кнопка «Отменить».');}, vpdf(){pdf(V.s);},
-  pdf(){pdf(S);}, print(){window.print();}, json(){save(fname(S)+'.json',new Blob([writeHero(S)],{type:'application/json'}));},
+  vclose(){V=null;render(false);}, vedit(){const s=V.fixed;V=null;hist.push(JSON.stringify(S));S=s;go('sheet');toast('Герой открыт. Прежнего вернёт кнопка «Отменить».');},
+  print(){window.print();},
   async copy(){const t=writeHero(S,false);try{await navigator.clipboard.writeText(t);toast('JSON скопирован, можно отправлять.');}catch{dlg(`<h3>Скопируйте текст</h3><p>Браузер не дал доступ к буферу. Выделите всё и скопируйте сами.</p><textarea id="jout" readonly>${esc(t)}</textarea><div class="row"><button class="btn" ${act('close')}>Закрыть</button></div>`);$('#jout').select();}}
 };
 const dlg=h=>{const d=$('dialog');d.innerHTML=h;if(!d.open)d.showModal();};
 const fname=s=>(s.name.trim().replace(/[\\/:*?"<>|]+/g,' ').trim()||'Герой')+`, ${clsLine(s).replace(/ \/ /g,', ')||'без класса '+s.level}`;
 function openJson(t){try{const s=readHero(t);const a=audit(s);V={s,notes:a.notes,fixed:a.fixed};if($('dialog').open)A.close();render(false);}catch(e){const m=$('#jerr');if(m)m.textContent=e.message;else toast(e.message);}}
+/* Downloads are real links that get their file inside the user's own click: ad blockers (AdGuard) silently swallow clicks made by script */
+const files={pdf:()=>[fname(S)+'.pdf',sheetPdf(sheet(S),S.img)],vpdf:()=>[fname(V.s)+'.pdf',sheetPdf(sheet(V.s),V.s.img)],json:()=>[fname(S)+'.json',new Blob([writeHero(S)],{type:'application/json'})]};
 async function save(name,blob){
-  if(window.claude?.use){try{dl=dl||await claude.use('downloads');if(!dl)throw{code:'unavailable'};await dl.save({filename:name,data:blob});toast('Файл сохранён.');}
-    catch(e){toast(e?.code==='declined'?'Сохранение отменено.':e?.code==='rate_limited'?'Подождите пару секунд и повторите.':'Здесь скачать нельзя. Откройте страницу в браузере на claude.ai.');}return;}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000);toast('Файл скачивается.');}
-function pdf(s){try{const b=sheetPdf(sheet(s),s.img);save(fname(s)+'.pdf',b);}catch(e){console.error(e);toast('Не получилось собрать PDF.');}}
+  try{dl=dl||await claude.use('downloads');if(!dl)throw{code:'unavailable'};await dl.save({filename:name,data:blob});toast('Файл сохранён.');}
+  catch(e){toast(e?.code==='declined'?'Сохранение отменено.':e?.code==='rate_limited'?'Подождите пару секунд и повторите.':'Здесь скачать нельзя. Откройте страницу в браузере на claude.ai.');}}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-dl]');if(!a)return;let name,blob;
+  try{[name,blob]=files[a.dataset.dl]();}catch(x){e.preventDefault();console.error(x);toast('Не получилось собрать файл.');return;}
+  if(window.claude?.use){e.preventDefault();save(name,blob);return;}
+  const u=URL.createObjectURL(blob);a.href=u;a.download=name;setTimeout(()=>URL.revokeObjectURL(u),60000);toast('Файл скачивается. Если он не появился, откройте страницу в Chrome или Safari.');});
 
 /* portrait: pick, drag to frame, zoom; stored already cropped to the sheet frame */
 const PW=510,PH=630;
