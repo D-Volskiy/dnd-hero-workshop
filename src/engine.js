@@ -470,3 +470,14 @@ function writeHero(s, withImg=true) {
   const d=derive(s), h=structuredClone(s); if(!withImg)h.img=null;
   return JSON.stringify({format:'hero-workshop', rules:'D&D 5e 2014', version:1, about:{name:s.name,race:subrOf(s)?.ru||raceOf(s)?.ru||'',class:clsLine(s),subclass:csubOf(s)?.ru||'',level:s.level,ac:d.ac,hp:d.hp}, hero:h}, null, 1);
 }
+
+// ---------- new texts (src/text-*brief.md) for the sheet and the editor: [[kind, text], ...], kinds are described in brief.js
+const BRIEF_HEAD = {'Тратит':'Стоимость','Время':'Время','Длится':'Длится','Запас':'Сколько раз'};
+// Short facts under a name: [label, text]
+const briefHead = rows => rows.filter(q=>BRIEF_HEAD[q[0]]).map(([k,v])=>[k==='Запас'&&/^\d+ (?!раз|до )|^единиц/.test(v)?'Запас':BRIEF_HEAD[k],v.replace(/^(\d+) до /,(m,n)=>`${n} ${/^[234]$/.test(n)?'раза':'раз'} до `)]);
+// Lines of a table by dragon that belong to this hero
+const briefPick = (s,k) => k.startsWith('draconic|')?views(s).flatMap(v=>v.ch.ancestor||[]):k.startsWith('dragonborn|')?[s.rc.dragon]:[];
+// Only what works at this level. Of a table only the chosen line stays, if something is chosen
+const briefRows = (src,x,pick=[]) => { const p=pick.filter(Boolean).map(q=>q.toLowerCase()), mine=q=>q[0][0]==='*'&&q[0].slice(1).toLowerCase().replace(/ дракон$/,'').split(/, | и | или /).some(z=>p.includes(z)), one=p.length&&src.some(mine);
+  return src.filter(q=>(x?.L||1)>=q[1]&&(!one||q[0][0]!=='*'||mine(q))).map(q=>[q[0],q[2](x)]); };
+const BRIEF_ROLL = /^(Спасбросок|Дальнобойная атака|Рукопашная атака|Атака заклинанием|Проверка)/;

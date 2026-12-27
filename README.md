@@ -31,8 +31,8 @@ node test/sheet.test.js        # вёрстка листа: 400 случайны
 | `src/sheet.js` | лист персонажа, экран и PDF |
 | `src/app.js`, `src/style.css`, `src/index.html` | интерфейс |
 | `src/art.js` | рисунки героев |
-| `src/text-spells.md`, `src/text-features.md` | полные тексты заклинаний и умений |
-| `src/text-brief.md`, `src/text-features-brief.md` | они же для печатного листа |
+| `src/text-spells.md`, `src/text-features.md` | тексты правил целиком, открываются внутри подсказки |
+| `src/text-brief.md`, `src/text-features-brief.md` | понятные описания для листа, карточек и подсказок |
 | `src/srd-keys.json` | какие тексты переведены из SRD 5.1 |
 | `brief.js` | разбирает оба файла `text-*brief.md`, формат описан в начале файла |
 | `docs/dndsu-check.md` | заметки сверки с dnd.su: что нашли и как исправили |

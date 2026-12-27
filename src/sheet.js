@@ -34,14 +34,14 @@ function sheet(s) {
   // ---------- one spell or feature as printable pieces {h, put(x, y)}: facts under the name, the description, rolls and rules behind a bar, growth by level
   const facts=(l,w,sz=7.8)=>{const o=[];let x=0,q=0;for(const [k,v] of l){const wd=[[k+':',MUT],...clean(v).split(' ').map(a=>[a,INK])],full=tw(k+': '+v,sz);if(x&&x+4+full>w){x=0;q++;}else if(x)x+=4;for(const [a,c] of wd){const n=tw(a,sz);if(x&&x+n>w){x=0;q++;}o.push([x,q,a,c]);x+=n+tw(' ',sz);}x-=tw(' ',sz);}
     return {h:(q+1)*3.5+.9,put:(x,y)=>o.forEach(([dx,i,a,c])=>T(x+dx,y+i*3.5,a,sz,{c}))};};
-  const HEAD={'Тратит':'Стоимость','Время':'Время','Длится':'Длится','Запас':'Сколько раз'};
+  const HEAD=BRIEF_HEAD;
   const pieces=(rows,w,gut,sz)=>{ const o=[], hd=rows.filter(q=>HEAD[q[0]]), lines=(l,x,y,c)=>l.forEach((a,i)=>T(x,y+i*LH,a,sz,{c})), IN=3.2;
-    if(hd.length)o.push(facts(hd.map(([k,v])=>[k==='Запас'&&/^\d+ (?!раз|до )|^единиц/.test(v)?'Запас':HEAD[k],v.replace(/^(\d+) до /,(m,n)=>`${n} ${/^[234]$/.test(n)?'раза':'раз'} до `)]),w));
+    if(hd.length)o.push(facts(briefHead(hd),w));
     const body=rows.filter(q=>!HEAD[q[0]]), rule=q=>q&&/^[|-]/.test(q[0]);
     body.forEach(([k,q],i)=>{ const b=body[i+1], end=rule([k])&&!rule(b)?1.2:0;
       if(!k||k==='>'){const g=k?.3:0,pr=para(k?'На больших уровнях.':'',q,0,w,sz);o.push({h:pr.h+g+(rule(b)?.6:0),put:(x,y)=>para(k?'На больших уровнях.':'',q,x,w,sz,k?MUT:INK).put(y+g)});}
       else if(k[0]==='*'){const pr=para(k.slice(1)+':',q,0,w-3.4,sz);o.push({h:pr.h,put:(x,y)=>{C2(x+.9,y-1.05);para(k.slice(1)+':',q,x+3.4,w-3.4,sz).put(y);}});}
-      else{const sub=k[0]==='-'?3:0,roll=!sub&&/^(Спасбросок|Дальнобойная атака|Рукопашная атака|Атака заклинанием|Проверка)/.test(q),lb=wrap(k.slice(1),gut-IN-1-sub,sz-.8,'b'),W2=w-gut-sub,m=roll&&/^(.*?\d[^.]*?)(\. .+)?$/.exec(q),bold=m?wrap(m[1],W2,sz,'b'):[],rest=m?(m[2]||'').slice(2):q; let l,first=0;
+      else{const sub=k[0]==='-'?3:0,roll=!sub&&BRIEF_ROLL.test(q),lb=wrap(k.slice(1),gut-IN-1-sub,sz-.8,'b'),W2=w-gut-sub,m=roll&&/^(.*?\d[^.]*?)(\. .+)?$/.exec(q),bold=m?wrap(m[1],W2,sz,'b'):[],rest=m?(m[2]||'').slice(2):q; let l,first=0;
         if(m&&rest&&bold.length===1){first=tw(m[1]+'. ',sz,'b');const pr=[];let cur='',f=1;for(const wd of clean(rest).split(' ')){const n=cur?cur+' '+wd:wd;if(tw(n,sz)>(f?W2-first:W2)){pr.push(cur);f=0;cur=wd;}else cur=n;}pr.push(cur);l=pr;}else l=rest?wrap(rest,W2,sz):[];
         const nb=bold.length,n=first?l.length:nb+l.length,h=Math.max(n,lb.length*.92)*LH+.8; o.push({h:h+end,bar:1,put:(x,y)=>{L(x+.5,y-2.9,x+.5,y-2.9+h,'#cfaea8',.7);lb.forEach((a,j)=>T(x+IN+sub,y+j*3.4,a,sz-.8,{f:'b',c:sub?INK:ACC}));const X=x+gut+sub;bold.forEach((a,j)=>T(X,y+j*LH,a+(first?'.':''),sz,{f:'b'}));if(first)l.forEach((a,j)=>T(j?X:X+first,y+j*LH,a,sz));else lines(l,X,y+nb*LH);}});}
     }); return o; };
@@ -93,8 +93,8 @@ function sheet(s) {
   const rich=t=>String(t).replace(/^- /gm,'• '), wl=t=>wrap(rich(t),CW-5.6,8.6);
   page('Умения и магические предметы');
   // rows of one feature: only what this hero has. Of a table by dragon or class only the chosen line stays, a line already said in the group is not repeated
-  const fRows=(f,said)=>{const src=FBRIEF[f.k]; if(!src)return null; const pick=(f.k.startsWith('feat|')?f.pick||[]:/^(dragonborn|draconic)\|/.test(f.k)?f.k[2]==='a'&&f.k[3]==='g'?[s.rc.dragon]:d.V.flatMap(v=>v.ch.ancestor||[]):[]).filter(Boolean).map(q=>q.toLowerCase()), mine=q=>q[0][0]==='*'&&q[0].slice(1).toLowerCase().replace(/ дракон$/,'').split(/, | и | или /).some(z=>pick.includes(z)), one=pick.length&&src.some(mine);
-    let l=src.filter(q=>(f.x?.L||1)>=q[1]&&(!one||q[0][0]!=='*'||mine(q))).map(q=>[q[0],q[2](f.x)]);
+  const fRows=(f,said)=>{const src=FBRIEF[f.k]; if(!src)return null;
+    let l=briefRows(src,f.x,f.k.startsWith('feat|')?f.pick||[]:briefPick(s,f.k));
     if(f.ab)l=l.map(([a,q])=>[a,q.replace(/^\+1 к [^.]*\(максимум 20\)\.\s*/,'')]).filter(q=>q[1]);
     return [...l,...(f.add||[]).map(q=>['|Выбрано',q])].filter(([a,q])=>a!=='|Важно'||!said.has(q)&&said.add(q));};
   if(!few&&d.once.length){const l=d.once.map(a=>({...a,w:a.w.replace('любого отдыха','любой отдых').replace('продолжительного отдыха','продолжительный отдых')})),h=7.6+l.length*4.9+.6;frame(CX[0],y,CW,h,'Сколько раз можно',{note:'серым: после чего возвращается'});l.forEach((a,i)=>{T(CX[0]+2.8,y+9.8+i*4.9,cut(a.n,CW-9.5-tw(a.w,7.2)-a.v*4.4,8.6),8.6);T(CX[0]+CW-5-a.v*4.4,y+9.8+i*4.9,a.w,7.2,{a:'end',c:MUT});boxes(a.v,CX[0]+CW-2.8,y+7.1+i*4.9,1);});y+=h+GAP;}

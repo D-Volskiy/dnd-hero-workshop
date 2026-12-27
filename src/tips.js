@@ -19,17 +19,42 @@ function pageOf(id) {
 }
 function srcLine(id) {
   const p=pageOf(id); if(!p)return ''; const srd=SRD.has(id[0]==='e'?'feat|'+id.slice(2):id.slice(2));
-  return `<p class="tsrc">${srd?'Перевод SRD 5.1':'Своими словами по правилам'} · <a href="https://dnd.su/${p}/" target="_blank" rel="noopener">${srd?'на dnd.su':'оригинал на dnd.su'}</a></p>`;
+  return `<p class="tsrc">${srd?'По тексту SRD 5.1':'Своими словами по правилам'} · <a href="https://dnd.su/${p}/" target="_blank" rel="noopener">${srd?'на dnd.su':'оригинал на dnd.su'}</a></p>`;
 }
 const ownerName=k=>[...CLASSES,...CLASSES.flatMap(c=>c.subs),...RACES,...RACES.flatMap(r=>r.subs||[]),...BGS].find(x=>x.id===k)?.ru||{man:'Боевой приём',meta:'Метамагия',invoc:'Воззвание',disc:'Стихийная практика',style:'Боевой стиль'}[k]||'Умение';
 const spMeta=x=>[x.t,x.r,x.d,compWords(x.c),x.conc?'концентрация':'',x.rit?'ритуал':''].filter(Boolean);
+// Numbers for a text: of the class that casts the spell or owns the feature. A hero who casts nothing gets NaN, plain() takes it out of the text
+function spellCtx(e,ci) {
+  const c=D.casts, k=ci!=null&&c.find(q=>q.ci===ci)||c.find(q=>Object.values(q.v.sp).some(l=>l.includes(e))||autoSpells(q.v).includes(e)), i=!k&&D.inn.find(q=>q.en===e), z=k||i||c.find(q=>SP[e].k.includes(castOf(q.v)?.list))||c[0];
+  return {L:S.level,pb:D.pb,m:D.m,dc:z?z.dc:NaN,atk:z?z.atk:NaN,mod:z?D.m[z.ab]:NaN};
+}
+function featCtx(k) {
+  const i=k.indexOf('|'), o=k.slice(0,i), n=k.slice(i+1), c=CLASSES.find(c=>c.id===(PART[o]||o)||c.subs.some(u=>u.id===o)); if(!c)return D.ctx;
+  const v=D.V.find(v=>v.cls===c.id), f=[...c.f,...c.subs.filter(u=>u.id===o).flatMap(u=>u.f)].find(f=>f[1]===n), b=v?D.cx[v.ci||0]:{...D.ctx,L:1};
+  return {...b,L:Math.max(b.L,f?.[0]||1)};
+}
+const plain=t=>t.replace(/ Полное описание на странице «[^»]*»\./g,'').replace('прибавьте свои +NaN','прибавьте свой бонус атаки заклинанием').replace(/ Её модификатор \+NaN\.| \(\+NaN к броску\)|, сложность NaN| сложностью NaN|, \+NaN к броску/g,'').replace(/\+NaN/g,' + модификатор').replace(/NaN/g,'столько, каков ваш модификатор');
+// Text of a spell, feature or feat: the description alone (short), or with facts, rolls, rules and growth. Spans only: it also stands inside option buttons
+function brief(id,{x,ci,short,inBtn,said}={}) {
+  const k=id[0]==='e'?'feat|'+id.slice(2):id.slice(2), sp=id[0]==='s', src=(sp?BRIEF:FBRIEF)[k]; if(!src)return '';
+  const rows=briefRows(src,x||(sp?spellCtx(k,ci):featCtx(k)),sp?[]:briefPick(S,k)).map(([a,t])=>[a,plain(t)]).filter(([a,t])=>!said||a!=='|Важно'||!said.has(t)&&said.add(t)), ln=t=>linked(t,id,!inBtn), hd=briefHead(rows); let h='',bar=0;
+  if(short&&!sp&&rows.filter(q=>!q[0]).map(q=>q[1]).join(' ').length<110)short=false; // so short that the point is in the rules
+  if(short&&rows.some(([a,t])=>!a&&/(списка|свойств|приём[а-я]*|описаны|заклинаний|условий|что|вариантов|Всё) ниже/.test(t)))short=false; // "choose from the list below" makes no sense without the list
+  const shut=()=>{if(bar)h+='</span>';bar=0;};
+  if(hd.length&&!short)h+=`<span class="bh">${hd.map(([a,t])=>`<span>${a}: <em>${ln(t)}</em></span>`).join('')}</span>`;
+  const mine=rows.filter(q=>q[0][0]==='*').length===1; // the line of the chosen dragon is worth showing even in the short form
+  for(const [a,t] of rows){ const c=a[0]; if(BRIEF_HEAD[a]||short&&a&&!(c==='*'&&mine))continue;
+    if(c==='|'||c==='-'){if(!bar)h+='<span class="br">';bar=1;const m=c==='|'&&BRIEF_ROLL.test(t)&&/^(.*?\d[^.]*?|[^.]*)(\.(?: .+)?)?$/.exec(t);h+=`<i class="${c==='-'?'r':''}">${ln(a.slice(1))}</i><span class="${c==='-'?'r':''}">${m?`<strong>${ln(m[1])}</strong>${ln(m[2]||'')}`:ln(t)}</span>`;continue;}
+    shut(); h+=`<span class="bp ${c==='>'?'up':c==='*'?'li':''}">${c==='>'?'<strong>На больших уровнях.</strong> ':c==='*'?`<strong>${ln(a.slice(1))}:</strong> `:''}${ln(t)}</span>`; }
+  shut(); return h;
+}
 function tipBody(id) {
-  const k=id.slice(2); let t='',sub='',x='',m='';
+  const k=id.slice(2); let t='',sub='',x='',m='',b='';
   if(id[0]==='g'){const g=GL[k];if(!g)return null;t=g.n;x=g.d;}
-  else if(id[0]==='s'){const q=SP[k];if(!q)return null;t=q.n;sub=`${q.l?q.l+' уровень':'Заговор'}, ${q.sch.toLowerCase()}`;x=FULL[k]||q.x;m=`<p class="tmeta">${spMeta(q).map(esc).join(' · ')}</p>`;}
-  else if(id[0]==='e'){const f=FEAT[k];if(!f)return null;t=f.n;sub='Черта';x=FULL['feat|'+k]||f.d;}
-  else {if(!FULL[k])return null;const i=k.indexOf('|');t=k.slice(i+1);sub=ownerName(k.slice(0,i));x=FULL[k];}
-  return `<h4>${esc(t)}</h4>${sub?`<p class="tsub">${esc(sub)}</p>`:''}${m}${rich(x,id)}${srcLine(id)}`;
+  else if(id[0]==='s'){const q=SP[k];if(!q)return null;t=q.n;sub=`${q.l?q.l+' уровень':'Заговор'}, ${q.sch.toLowerCase()}`;x=FULL[k]||q.x;b=brief(id);m=`<p class="tmeta">${spMeta(q).map(esc).join(' · ')}</p>`;}
+  else if(id[0]==='e'){const f=FEAT[k];if(!f)return null;t=f.n;sub='Черта'+(needText(f)?', нужно: '+needText(f):'');x=FULL['feat|'+k]||f.d;b=brief(id);}
+  else {if(!FULL[k])return null;const i=k.indexOf('|');t=k.slice(i+1);sub=ownerName(k.slice(0,i));x=FULL[k];b=brief(id);}
+  return `<h4>${esc(t)}</h4>${sub?`<p class="tsub">${esc(sub)}</p>`:''}${m}${b?`<div class="tb">${b}</div><details class="old"><summary>Текст правила целиком</summary>${rich(x,id)}</details>`:rich(x,id)}${srcLine(id)}`;
 }
 const TIPS=[]; let tipT=0, tipEat=false, tipPress=0, tipXY=[0,0];
 function tipClose(from=0,back) {clearTimeout(tipT);while(TIPS.length>from){const q=TIPS.pop();if(back&&q.el.contains(document.activeElement))q.a.focus({preventScroll:true});q.a.classList.remove('open');q.el.remove();}}
@@ -38,7 +63,7 @@ function tipOpen(a,pin,at) {
   const h=tipBody(a.dataset.g); if(!h)return; tipClose(d);
   const el=document.createElement('div');el.className='tip';el.tabIndex=-1;el.setAttribute('role','dialog');el.innerHTML=h;el.setAttribute('aria-label',el.querySelector('h4').textContent);$('#tips').append(el);
   const rs=[...a.getClientRects()],r=at&&rs.find(q=>at[1]>=q.top-2&&at[1]<=q.bottom+2&&at[0]>=q.left-2&&at[0]<=q.right+2)||rs[0]||a.getBoundingClientRect(), W=innerWidth,H=innerHeight,g=7,w=el.offsetWidth;
-  const below=H-r.bottom-g-8, above=r.top-g-8, up=el.offsetHeight>below&&above>below; el.style.maxHeight=Math.max(120,Math.min(el.offsetHeight+2,up?above:below,H*.7))+'px';
+  const below=H-r.bottom-g-8, above=r.top-g-8, up=el.offsetHeight>below&&above>below; el.style.maxHeight=Math.max(120,Math.min(el.offsetHeight+2,up?above:below,H*.8))+'px';
   el.style.left=Math.max(8,Math.min(W-w-8,r.left-14))+'px';el.style.top=Math.max(8,up?r.top-g-el.offsetHeight:Math.min(r.bottom+g,H-el.offsetHeight-8))+'px';
   a.classList.add('open');const q={a,el,pin:!!pin};TIPS.push(q);return q;
 }
@@ -68,4 +93,7 @@ document.addEventListener('click',e=>{if(tipEat){tipEat=false;e.preventDefault()
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&TIPS.length){e.preventDefault();tipClose(TIPS.length-1,true);return;}
   if(e.key==='Tab'){const i=TIPS.findIndex(q=>q.el.contains(e.target));if(i>=0){const l=[...TIPS[i].el.querySelectorAll('.tm,a')],p=l.indexOf(e.target);if(e.shiftKey?p<=0:p===l.length-1){e.preventDefault();tipClose(i,true);}}return;} // leaving a card returns to its term
   if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('.tm')){e.preventDefault();tipOpen(e.target,true)?.el.focus({preventScroll:true});}});
-document.addEventListener('scroll',e=>{if(e.target===document)tipClose();},true); addEventListener('resize',()=>tipClose());
+document.addEventListener('scroll',e=>{if(e.target===document)tipClose();},true);
+/* the whole rule unfolds inside the card: let the card grow and keep it on the screen */
+document.addEventListener('toggle',e=>{const el=e.target.closest?.('.tip');if(!el)return;el.style.maxHeight=Math.max(parseFloat(el.style.maxHeight),innerHeight*.8)+'px';el.style.top=Math.max(8,Math.min(parseFloat(el.style.top),innerHeight-el.offsetHeight-8))+'px';},true);
+ addEventListener('resize',()=>tipClose());
