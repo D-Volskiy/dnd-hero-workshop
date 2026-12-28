@@ -6,6 +6,8 @@
 
 Вся страница лежит в одном файле `index.html`: данные, тексты, шрифты и библиотека PDF внутри, интернет после загрузки не нужен.
 
+Приложение для Android 8 и новее: apk лежит в [релизах](https://github.com/D-Volskiy/dnd-hero-workshop/releases), работает без интернета.
+
 ## Как что-то поправить
 
 `index.html` собирается из `src/`, руками его не правят. Нужен только Node.js, зависимостей нет.
@@ -17,6 +19,17 @@ node test/sheet.test.js        # вёрстка листа: 400 случайны
 ```
 
 В pull request кладите и правку в `src/`, и пересобранный `index.html`. В `main` изменения попадают только через pull request с одобрением владельца.
+
+## Приложение для Android
+
+`android/` — обёртка вокруг той же страницы: `MainActivity.java` показывает её в WebView, `shim.js` подключает сохранение файлов, печать и кнопку «Назад».
+
+```
+android/setup.sh               # один раз: JDK и Android SDK в android/.tools, macOS на Apple Silicon
+android/build.sh               # собрать подписанный apk в android/build
+```
+
+Релиз: поднять `versionCode` и `versionName` в `android/AndroidManifest.xml`, собрать, запушить ветку `android-release/<версия>` и выложить с неё релиз `v<версия>`. Ключ подписи лежит в `android/.keys`, в git его нет: с другим ключом обновление не встанет поверх старой версии.
 
 ## Где что лежит
 

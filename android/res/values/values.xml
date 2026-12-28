@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Мастерская героя</string>
+    <string name="old_webview">Обновите «Android System WebView» и Chrome в магазине приложений, потом откройте редактор снова.</string>
+    <color name="bg">#1c1220</color>
+    <color name="panel">#291b2d</color>
+    <style name="App" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/panel</item>
+        <item name="android:navigationBarColor">@color/panel</item>
+        <item name="android:colorAccent">#ff7043</item>
+    </style>
+</resources>

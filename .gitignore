@@ -1,3 +1,7 @@
 # build output for the claude.ai artifact, same page as index.html
 /hero-workshop.html
 node_modules/
+# Android: downloaded tools, the signing key, build output
+/android/.tools/
+/android/.keys/
+/android/build/
