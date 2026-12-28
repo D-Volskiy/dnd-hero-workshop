@@ -118,6 +118,12 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onPause() {
+        web.evaluateJavascript("window.heroFlush&&heroFlush()", null);
+        super.onPause();
+    }
+
+    @Override
     public void onBackPressed() {
         web.evaluateJavascript("!!(window.heroBack&&heroBack())", r -> {
             if (!"true".equals(r)) moveTaskToBack(true);

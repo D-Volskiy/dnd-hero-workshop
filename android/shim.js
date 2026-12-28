@@ -9,6 +9,8 @@
   const KEY = 'hero-workshop-1', kept = app.load(), set = Storage.prototype.setItem; // KEY as in app.js
   if (kept) try { localStorage.setItem(KEY, kept); } catch {}
   Storage.prototype.setItem = function (k, v) { if (k === KEY) app.keep(v); return set.call(this, k, v); };
+  // Leaving the app: number fields reach the hero only when they lose focus
+  window.heroFlush = () => { const e = document.activeElement; if (e?.matches('input[type=number]')) e.blur(); };
   // app.js saves files through claude.use('downloads') when it exists
   const save = ({ filename, data }) => new Promise((ok, fail) => {
     const r = new FileReader();
